@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сакура тэй · конный спорт</title>
+    <!-- Шрифты: японский стиль + сакура -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (иконки) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Zen Kaku Gothic New', sans-serif;
+            background-color: #fff9fb;
+            color: #2e282a;
+            line-height: 1.6;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* ===== ПАДАЮЩИЕ ЛЕПЕСТКИ САКУРЫ ===== */
+        .petal-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .petal {
+            position: absolute;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ffb7c5" opacity="0.5"><path d="M12 2C8 2 4 5 4 9c0 3 2 5 4 7 1 1 2 2 4 4 2-2 3-3 4-4 2-2 4-4 4-7 0-4-4-7-8-7z"/></svg>');
+            background-size: cover;
+            width: 30px;
+            height: 30px;
+            opacity: 0.5;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0.7; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0.2; }
+        }
+
+        /* ===== ОСНОВНОЙ КОНТЕЙНЕР ===== */
+        .main-wrapper {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        /* ===== ШАПКА ===== */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 2px solid #ffb7c5;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            background: rgba(255, 240, 245, 0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 0 0 40px 40px;
+            padding-left: 25px;
+            padding-right: 25px;
+        }
+
+        .logo h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #b15e6b;
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            font-size: 1rem;
+            font-weight: 300;
+            color: #9d7a7f;
+            display: block;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 500;
+            color: #632d38;
+            border-bottom: 2px solid transparent;
+            transition: 0.2s;
+            padding-bottom: 5px;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            border-bottom-color: #ff8da1;
+            color: #b0455a;
+        }
+
+        .user-icon {
+            background: #ffe3e8;
+            border-radius: 40px;
+            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            border: 1px solid #ffb7c5;
+        }
+
+        .user-icon i {
+            font-size: 1.2rem;
+            color: #b0455a;
+        }
+
+        /* ===== КАРТОЧКИ ===== */
+        .card, .auth-card, .admin-card, .product-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(255, 140, 170, 0.15);
+            border: 1px solid #ffd9e2;
+        }
+
+        /* ===== ГЛАВНАЯ ===== */
+        .hero {
+            border-radius: 50px;
+            padding: 40px 30px;
+            margin-bottom: 40px;
+            border: 2px dashed #ffb7c5;
+            background-image: url('https://images.unsplash.com/photo-1524492412937-3c9a2e7b89b2?q=80&w=2071&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            color: #2e282a;
+            text-shadow: 0 2px 10px white;
+            position: relative;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 240, 245, 0.5);
+            border-radius: 50px;
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 60%;
+        }
+
+        .hero h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.8rem;
+            color: #731f34;
+            line-height: 1.2;
+        }
+
+        /* ===== ТОВАРЫ ===== */
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .product-card {
+            text-align: center;
+            transition: 0.2s;
+            padding: 20px 15px;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 160px;
+            background: #ffe5ec;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #b0455a;
+            margin-bottom: 15px;
+        }
+
+        .price {
+            font-weight: 700;
+            color: #a1344b;
+            font-size: 1.4rem;
+            margin: 10px 0;
+        }
+
+        .price small {
+            font-size: 0.8rem;
+            font-weight: 300;
+            color: #5c3e44;
+        }
+
+        .btn, .small-btn {
+            background-color: #ffb7c5;
+            border: none;
+            color: #401f26;
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            transition: background 0.2s;
+            box-shadow: 0 4px 10px rgba(255, 150, 180, 0.3);
+            border: 1px solid #ff97af;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover, .small-btn:hover {
+            background-color: #ffa0b5;
+        }
+
+        .small-btn {
+            padding: 6px 16px;
+            font-size: 0.85rem;
+        }
+
+        /* ===== ФОРМЫ АВТОРИЗАЦИИ ===== */
+        .auth-card {
+            max-width: 460px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            border: 3px solid #ffb7c5;
+        }
+
+        .auth-card h2 {
+            font-family: 'Cinzel', serif;
+            color: #a72e4b;
+            margin-bottom: 25px;
+            border-left: 7px solid #ff8da1;
+            padding-left: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #571f2c;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 50px;
+            border: 1px solid #ffc1cf;
+            background: #fffafc;
+            font-size: 1rem;
+        }
+
+        /* ===== ЛИЧНЫЙ КАБИНЕТ ===== */
+        .wallet-box {
+            background: #ffeef2;
+            border-radius: 40px;
+            padding: 25px;
+            border: 2px solid #ffb0c0;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .balance {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #b82b4a;
+        }
+
+        .order-history {
+            margin-top: 40px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td, th {
+            padding: 14px;
+            border-bottom: 1px solid #ffc1cf;
+        }
+
+        /* ===== АДМИН ПАНЕЛЬ ===== */
+        .admin-panel {
+            background: #f9eef2;
+            border-radius: 40px;
+            padding: 30px;
+        }
+
+        .admin-section {
+            background: #ffeef4;
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 2px solid #ffb7c5;
+        }
+
+        .flex {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* ===== СТРАНИЦЫ ===== */
+        .page {
+            display: none;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        .badge {
+            background: #b0455a;
+            color: white;
+            border-radius: 30px;
+            padding: 2px 12px;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            color: #94737a;
+            border-top: 1px dashed #ffb7c5;
+            padding: 30px 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- лепестки сакуры -->
+    <div class="petal-container" id="petalContainer"></div>
+
+    <div class="main-wrapper">
+        <header>
+            <div class="logo">
+                <h1>桜 てい</h1>
+                <span>sakura tack · equestrian</span>
+            </div>
+            <div class="nav-links">
+                <a onclick="showPage('catalog')" class="nav-link active">Каталог</a>
+                <a onclick="showPage('cabinet')" class="nav-link">Личный кабинет</a>
+                <a onclick="showPage('cart')" class="nav-link">Корзина <span class="badge" id="cartCounter">0</span></a>
+                <a onclick="showPage('admin')" class="nav-link" id="adminLink" style="display: none;">Админ</a>
+                <div class="user-icon" id="userMenu">
+                    <i class="fas fa-user-astronaut"></i>
+                    <span id="authState">Войти</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- КАТАЛОГ -->
+        <div id="catalogPage" class="page active-page">
+            <div class="hero">
+                <div class="hero-content">
+                    <h2> harmony <br> с лошадью </h2>
+                    <p style="font-size: 1.3rem; background: rgba(255,255,240,0.6); display: inline-block; padding: 10px 20px; border-radius: 40px;">японская эстетика для конного спорта</p>
+                </div>
+            </div>
+            <h2 style="font-family: Cinzel;">🐎 снаряжение · коллекция сакура</h2>
+            <div class="catalog-grid" id="catalogGrid"></div>
+        </div>
+
+        <!-- ЛИЧНЫЙ КАБИНЕТ -->
+        <div id="cabinetPage" class="page">
+            <div class="card" style="max-width: 1000px; margin: 0 auto;">
+                <h2><i class="fas fa-leaf" style="color: #b0455a;"></i> Личный кабинет</h2>
+                <div class="wallet-box">
+                    <i class="fas fa-wallet" style="font-size: 3rem; color: #b0455a;"></i>
+                    <div>
+                        <span style="font-weight: 300;">кошелёк (桜 монета)</span>
+                        <div class="balance" id="walletDisplay">0</div>
+                    </div>
+                </div>
+                <h3>📜 история заказов</h3>
+                <div class="order-history">
+                    <table id="ordersTable">
+                        <thead><tr><th>Заказ</th><th>Сумма</th><th>Статус</th></tr></thead>
+                        <tbody id="ordersBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- КОРЗИНА -->
+        <div id="cartPage" class="page">
+            <div class="card">
+                <h2>🧺 корзина</h2>
+                <div id="cartItemsList"></div>
+                <div style="margin-top: 30px; display: flex; justify-content: space-between;">
+                    <span class="balance" id="cartTotal">0</span>
+                    <button class="btn" id="checkoutBtn">оформить заказ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- АДМИНКА -->
+        <div id="adminPage" class="page">
+            <div class="admin-panel">
+                <h2 style="font-family: Cinzel;">⚙️ админ-панель · сакура</h2>
+                <div class="admin-section">
+                    <h3>➕ добавить товар</h3>
+                    <div class="flex">
+                        <input type="text" id="productName" placeholder="название" style="padding: 12px; border-radius: 50px; border: 1px solid #ffb7c5; flex:1;">
+                        <input type="number" id="productPrice" placeholder="цена (монет)" style="padding: 12px; border-radius: 50px; border: 1px solid #ffb7c5; flex:0.5;">
+                        <button class="small-btn" id="addProductBtn">добавить</button>
+                    </div>
+                </div>
+                <div class="admin-section">
+                    <h3>💸 начислить валюту пользователю</h3>
+                    <div class="flex">
+                        <input type="text" id="userId" placeholder="id юзера (login)" style="padding: 12px; border-radius: 50px;">
+                        <input type="number" id="amountCoins" placeholder="сумма" style="padding: 12px; border-radius: 50px;">
+                        <button class="small-btn" id="addCoinsBtn">начислить</button>
+                    </div>
+                </div>
+                <div class="admin-section">
+                    <h3>📦 все заказы</h3>
+                    <table id="allOrdersAdmin"><tbody></tbody></table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ОКНО ВХОДА/РЕГИСТРАЦИИ -->
+        <div id="authOverlay" style="display: none; position: fixed; inset: 0; background: rgba(255,200,220,0.8); z-index: 100; align-items: center; justify-content: center;">
+            <div class="auth-card" style="max-width: 420px; width: 90%;">
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button class="small-btn" id="showLoginForm" style="flex:1;">Вход</button>
+                    <button class="small-btn" id="showRegisterForm" style="flex:1;">Регистрация</button>
+                </div>
+                <div id="loginForm">
+                    <h2>❀ вход</h2>
+                    <div class="form-group"><label>логин</label><input type="text" id="loginUsername"></div>
+                    <div class="form-group"><label>пароль</label><input type="password" id="loginPassword"></div>
+                    <button class="btn" id="loginBtn">войти</button>
+                </div>
+                <div id="registerForm" style="display:none;">
+                    <h2>❀ регистрация</h2>
+                    <div class="form-group"><label>логин</label><input type="text" id="regUsername"></div>
+                    <div class="form-group"><label>почта</label><input type="email" id="regEmail"></div>
+                    <div class="form-group"><label>пароль</label><input type="password" id="regPassword"></div>
+                    <button class="btn" id="registerBtn">зарегистрироваться</button>
+                </div>
+                <button class="small-btn" id="closeAuth" style="margin-top: 20px; width: 100%;">закрыть</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>© さくらてい · интернет-магазин конного спорта · все права защищены</p>
+        </footer>
+    </div>
+
+    <script>
+        // Глобальная функция для переключения страниц
+        function showPage(pageName) {
+            // Скрываем все страницы
+            document.querySelectorAll('.page').forEach(p => {
+                p.classList.remove('active-page');
+            });
+            
+            // Показываем выбранную страницу
+            document.getElementById(pageName + 'Page').classList.add('active-page');
+            
+            // Обновляем активный класс в навигации
+            document.querySelectorAll('.nav-link').forEach(l => {
+                l.classList.remove('active');
+                if (l.getAttribute('onclick') && l.getAttribute('onclick').includes(pageName)) {
+                    l.classList.add('active');
+                }
+            });
+            
+            // Обновляем данные при необходимости
+            if (pageName === 'cabinet') updateCabinet();
+            if (pageName === 'cart') renderCart();
+            if (pageName === 'admin') renderAdmin();
+        }
+
+        (function(){
+            // ПАДАЮЩИЕ ЛЕПЕСТКИ
+            function createPetals() {
+                const container = document.getElementById('petalContainer');
+                for (let i = 0; i < 35; i++) {
+                    const petal = document.createElement('div');
+                    petal.classList.add('petal');
+                    const size = Math.random() * 24 + 12;
+                    petal.style.width = size + 'px';
+                    petal.style.height = size + 'px';
+                    petal.style.left = Math.random() * 100 + '%';
+                    petal.style.animationDuration = Math.random() * 6 + 5 + 's';
+                    petal.style.animationDelay = Math.random() * -10 + 's';
+                    petal.style.opacity = Math.random() * 0.4 + 0.2;
+                    container.appendChild(petal);
+                }
+            }
+            createPetals();
+
+            // ГЛОБАЛЬНЫЕ ДАННЫЕ
+            let currentUser = null;
+            let products = [
+                { id: 1, name: 'Вальтрап "сакура"', price: 120, img: '🌸' },
+                { id: 2, name: 'Недоуздок "кихон"', price: 85, img: '🎋' },
+                { id: 3, name: 'Бинты "тории"', price: 45, img: '⛩️' },
+                { id: 4, name: 'Ковка "ками"', price: 210, img: '🐴' },
+            ];
+
+            let users = [
+                { login: 'owner', password: 'sakura', email: 'a@a.a', wallet: 5000, isAdmin: true, orders: [] }
+            ];
+
+            let orders = [];
+            let cart = [];
+
+            // ФУНКЦИИ ОТРИСОВКИ
+            function renderCatalog() {
+                let html = '';
+                products.forEach(p => {
+                    html += `<div class="product-card">
+                        <div class="product-img">${p.img}</div>
+                        <h3>${p.name}</h3>
+                        <div class="price">${p.price} <small>桜</small></div>
+                        <button class="small-btn add-to-cart" data-id="${p.id}">в корзину</button>
+                    </div>`;
+                });
+                document.getElementById('catalogGrid').innerHTML = html;
+            }
+
+            function renderCart() {
+                let itemsDiv = document.getElementById('cartItemsList');
+                if (cart.length === 0) {
+                    itemsDiv.innerHTML = '<p>корзина пуста · добавьте товары</p>';
+                } else {
+                    let list = '<table style="width:100%"><tr><th>Товар</th><th>Цена</th><th></th></tr>';
+                    let total = 0;
+                    cart.forEach((item, idx) => {
+                        total += item.price;
+                        list += `<tr><td>${item.name}</td><td>${item.price} 桜</td>
+                                <td><button class="small-btn remove-from-cart" data-index="${idx}">✖</button></td></tr>`;
+                    });
+                    list += '</table>';
+                    itemsDiv.innerHTML = list;
+                    document.getElementById('cartTotal').innerText = total + ' 桜';
+                }
+                document.getElementById('cartCounter').innerText = cart.length;
+            }
+
+            function updateCabinet() {
+                if (currentUser) {
+                    document.getElementById('walletDisplay').innerText = (currentUser.wallet || 0) + ' 桜';
+                    let ordersHtml = '';
+                    (currentUser.orders || []).forEach((o, i) => {
+                        ordersHtml += `<tr><td>#00${i+1}</td><td>${o.total}</td><td>${o.status}</td></tr>`;
+                    });
+                    if (!ordersHtml) ordersHtml = '<tr><td colspan="3">нет заказов</td></tr>';
+                    document.getElementById('ordersBody').innerHTML = ordersHtml;
+                } else {
+                    document.getElementById('walletDisplay').innerText = '0 桜';
+                    document.getElementById('ordersBody').innerHTML = '<tr><td colspan="3">войдите в аккаунт</td></tr>';
+                }
+            }
+
+            function renderAdmin() {
+                if (!currentUser?.isAdmin) { 
+                    alert('нет доступа'); 
+                    return; 
+                }
+                let tbody = document.getElementById('allOrdersAdmin').querySelector('tbody');
+                let html = '';
+                orders.forEach((o, i) => {
+                    html += `<tr><td>${o.user}</td><td>${o.total}</td><td>${o.status}</td></tr>`;
+                });
+                tbody.innerHTML = html || '<tr><td colspan="3">нет заказов</td></tr>';
+            }
+
+            // АВТОРИЗАЦИЯ
+            const authOverlay = document.getElementById('authOverlay');
+            
+            document.getElementById('userMenu').addEventListener('click', () => {
+                if (currentUser) {
+                    if (confirm('Выйти из аккаунта?')) {
+                        currentUser = null;
+                        document.getElementById('authState').innerText = 'Войти';
+                        document.getElementById('adminLink').style.display = 'none';
+                        updateCabinet();
+                        renderCart();
+                    }
+                } else {
+                    authOverlay.style.display = 'flex';
+                }
+            });
+
+            document.getElementById('closeAuth').addEventListener('click', () => {
+                authOverlay.style.display = 'none';
+            });
+
+            document.getElementById('showLoginForm').addEventListener('click', () => {
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('registerForm').style.display = 'none';
+            });
+
+            document.getElementById('showRegisterForm').addEventListener('click', () => {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('registerForm').style.display = 'block';
+            });
+
+            document.getElementById('registerBtn').addEventListener('click', () => {
+                let login = document.getElementById('regUsername').value.trim();
+                let pwd = document.getElementById('regPassword').value.trim();
+                let email = document.getElementById('regEmail').value.trim();
+                
+                if (!login || !pwd || !email) return alert('Заполните все поля');
+                if (users.find(u => u.login === login)) return alert('Логин уже занят');
+                
+                let newUser = { login, password: pwd, email, wallet: 100, isAdmin: false, orders: [] };
+                users.push(newUser);
+                alert('Регистрация успешна, войдите в аккаунт');
+                document.getElementById('showLoginForm').click();
+            });
+
+            document.getElementById('loginBtn').addEventListener('click', () => {
+                let login = document.getElementById('loginUsername').value;
+                let pwd = document.getElementById('loginPassword').value;
+                let user = users.find(u => u.login === login && u.password === pwd);
+                
+                if (user) {
+                    currentUser = { ...user };
+                    delete currentUser.password;
+                    document.getElementById('authState').innerText = currentUser.login;
+                    document.getElementById('adminLink').style.display = currentUser.isAdmin ? 'inline-block' : 'none';
+                    authOverlay.style.display = 'none';
+                    updateCabinet();
+                } else {
+                    alert('неверный логин или пароль');
+                }
+            });
+
+            // КОРЗИНА (события)
+            document.addEventListener('click', (e) => {
+                // Добавление в корзину
+                if (e.target.classList.contains('add-to-cart')) {
+                    let id = e.target.dataset.id;
+                    let prod = products.find(p => p.id == id);
+                    if (prod) { 
+                        cart.push({ ...prod }); 
+                        renderCart(); 
+                        alert('добавлено в корзину'); 
+                    }
+                }
+                
+                // Удаление из корзины
+                if (e.target.classList.contains('remove-from-cart')) {
+                    let index = e.target.dataset.index;
+                    if (index !== undefined) {
+                        cart.splice(index, 1);
+                        renderCart();
+                    }
+                }
+            });
+
+            // ОФОРМЛЕНИЕ ЗАКАЗА
+            document.getElementById('checkoutBtn').addEventListener('click', () => {
+                if (!currentUser) return alert('войдите в аккаунт');
+                if (cart.length === 0) return alert('корзина пуста');
+                
+                let total = cart.reduce((s, i) => s + i.price, 0);
+                if (currentUser.wallet < total) return alert('недостаточно средств на кошельке');
+                
+                currentUser.wallet -= total;
+                let order = { items: [...cart], total, status: 'обработан', date: new Date().toLocaleString() };
+                currentUser.orders.push(order);
+                orders.push({ ...order, user: currentUser.login });
+                
+                cart = [];
+                renderCart();
+                updateCabinet();
+                alert('заказ оформлен');
+            });
+
+            // АДМИН ФУНКЦИИ
+            document.getElementById('addProductBtn').addEventListener('click', () => {
+                if (!currentUser?.isAdmin) return alert('админ только');
+                
+                let name = document.getElementById('productName').value;
+                let price = parseFloat(document.getElementById('productPrice').value);
+                
+                if (!name || isNaN(price)) return alert('заполните поля');
+                
+                let newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                products.push({ id: newId, name, price, img: '🛒' });
+                renderCatalog();
+                document.getElementById('productName').value = '';
+                document.getElementById('productPrice').value = '';
+                alert('товар добавлен');
+            });
+
+            document.getElementById('addCoinsBtn').addEventListener('click', () => {
+                if (!currentUser?.isAdmin) return alert('админ только');
+                
+                let login = document.getElementById('userId').value;
+                let amount = parseFloat(document.getElementById('amountCoins').value);
+                let user = users.find(u => u.login === login);
+                
+                if (user) { 
+                    user.wallet = (user.wallet || 0) + amount; 
+                    alert(`начислено ${amount} монет пользователю ${login}`);
+                    document.getElementById('userId').value = '';
+                    document.getElementById('amountCoins').value = '';
+                    
+                    // Обновляем текущего пользователя если это он
+                    if (currentUser && currentUser.login === login) {
+                        currentUser.wallet = user.wallet;
+                        updateCabinet();
+                    }
+                } else {
+                    alert('нет пользователя');
+                }
+            });
+
+            // ИНИЦИАЛИЗАЦИЯ
+            renderCatalog();
+            renderCart();
+            updateCabinet();
+        })();
+    </script>
+</body>
+</html>
